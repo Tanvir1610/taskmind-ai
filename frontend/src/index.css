@@ -70,7 +70,8 @@
 }
 
 @layer base {
-  html {
+  /* Inside the app only: stops the page shifting when a dialog hides the scrollbar. */
+  html:has(#main) {
     scrollbar-gutter: stable;
   }
   html:has(dialog[open]) {

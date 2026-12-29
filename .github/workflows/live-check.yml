@@ -1,0 +1,35 @@
+# Tests the deployed app from the outside. Start it by hand: Actions > Live check > Run workflow.
+# Uses 5 or 6 Gemini requests. Needs no secrets: it signs up temporary accounts like a visitor.
+name: Live check
+
+on:
+  workflow_dispatch:
+    inputs:
+      api:
+        description: Backend address (Render)
+        default: https://taskmind-api-4f17.onrender.com
+      app:
+        description: Frontend address (Vercel)
+        default: https://taskmind-ai-phi.vercel.app
+
+permissions:
+  contents: read
+
+jobs:
+  live-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install httpx2==2.18.4
+      # Passed as variables, not pasted into the command, so an address cannot run as code.
+      - run: python -m scripts.check_live "$API" "$APP"
+        env:
+          API: ${{ inputs.api }}
+          APP: ${{ inputs.app }}

@@ -1,7 +1,10 @@
 # TaskMind AI
 
-Task and note management with an AI assistant. To put it online, see
-[DEPLOYMENT.md](DEPLOYMENT.md).
+Task and note management with an AI assistant.
+
+**Live app:** https://taskmind-ai-phi.vercel.app (the free server can take a minute to wake)
+
+To deploy your own copy, see [DEPLOYMENT.md](DEPLOYMENT.md).
 
 | Part | Technology |
 |---|---|
@@ -82,7 +85,8 @@ npm run build                    # includes the TypeScript check
 ```
 
 GitHub runs the same checks on every push (`.github/workflows/tests.yml`).
-After deploying, `python -m scripts.check_live API_ADDRESS APP_ADDRESS` tests the live app.
+After deploying, run **Live check** from the Actions tab, or
+`python -m scripts.check_live API_ADDRESS APP_ADDRESS` in `backend/`, to test the live app.
 
 The AI tests use a local stand-in for Google's server, so they need no key and use no quota.
 They prove how the app handles answers and failures, not how good Gemini's answers are.
