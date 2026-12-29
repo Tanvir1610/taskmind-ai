@@ -1,0 +1,110 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/hanken-grotesk";
+
+/* "dark:" utilities follow the class set by our theme switch, not only the OS. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Colours are named by purpose. Components use bg-surface, text-muted and so on,
+   and switching theme only changes the values below. */
+@theme inline {
+  --font-sans: "Hanken Grotesk Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-on-brand: var(--on-brand);
+  --color-attention: var(--attention);
+  --color-attention-soft: var(--attention-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-chart-completed: var(--chart-completed);
+  --color-chart-created: var(--chart-created);
+}
+
+:root {
+  color-scheme: light;
+  --canvas: #f1f5f3;
+  --surface: #ffffff;
+  --sunken: #e8eeeb;
+  --line: #d5dfda;
+  --control: #7d918a; /* input borders: 3:1 against the surface */
+  --ink: #12241e;
+  --muted: #4f625b;
+  --brand: #0b6b53;
+  --brand-soft: #dcefe8;
+  --on-brand: #ffffff;
+  --attention: #8a5300;
+  --attention-soft: #fdeecb;
+  --danger: #b3261e;
+  --danger-soft: #fbe5e3;
+  --chart-completed: #0b7a5e;
+  --chart-created: #7c5cd6;
+}
+
+.dark {
+  color-scheme: dark;
+  --canvas: #0e1714;
+  --surface: #16211d;
+  --sunken: #1e2b26;
+  --line: #2c3c36;
+  --control: #6d827a;
+  --ink: #e6efeb;
+  --muted: #a0b3ab;
+  --brand: #4cc9a4;
+  --brand-soft: #18392f;
+  --on-brand: #06231b;
+  --attention: #f2b84b;
+  --attention-soft: #3a2d10;
+  --danger: #ff8f85;
+  --danger-soft: #42201d;
+  --chart-completed: #2fa583;
+  --chart-created: #8f73e6;
+}
+
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
