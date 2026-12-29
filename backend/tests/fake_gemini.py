@@ -76,7 +76,7 @@ class FakeGemini:
     def hang(self) -> None:
         self._answers.append(lambda handler: time.sleep(1.5))
 
-    def stream(self, *pieces: str, then_hang: bool = False) -> None:
+    def stream(self, *pieces: str, then_hang: bool = False, then_fail: int = 0) -> None:
         def answer(handler):
             handler.send_response(200)
             handler.send_header("Content-Type", "text/event-stream")
@@ -84,6 +84,9 @@ class FakeGemini:
             for piece in pieces:
                 handler.wfile.write(f"data: {json.dumps(_message(piece))}\r\n\r\n".encode())
                 handler.wfile.flush()
+            if then_fail:
+                error = {"error": {"code": then_fail, "message": "busy", "status": "UNAVAILABLE"}}
+                handler.wfile.write(f"data: {json.dumps(error)}\r\n\r\n".encode())
             if then_hang:
                 time.sleep(1.5)
 

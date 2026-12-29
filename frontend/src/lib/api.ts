@@ -118,12 +118,13 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 /**
  * Reads Server-Sent Events. The browser's EventSource can only send GET requests without
  * headers, and we need a POST with a login token, so we parse the stream ourselves.
+ * Yields null when the AI starts its answer again and earlier pieces must be discarded.
  */
 export async function* streamText(
   path: string,
   body: unknown,
   signal: AbortSignal,
-): AsyncGenerator<string> {
+): AsyncGenerator<string | null> {
   const timeout = AbortSignal.timeout(TIMEOUT_MS * 2);
   try {
     const response = await send(path, { method: "POST", body, signal }, timeout);
@@ -145,6 +146,7 @@ export async function* streamText(
           message?: string;
         };
         if (event === "delta") yield data.text ?? "";
+        if (event === "restart") yield null;
         if (event === "done") return;
         if (event === "error") {
           throw new ApiError(502, data.code ?? "unknown", data.message ?? "The answer failed.");

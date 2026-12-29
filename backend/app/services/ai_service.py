@@ -181,7 +181,8 @@ def describe_time_left(deadline: datetime, now: datetime) -> str:
     """Done in code because language models are unreliable at date arithmetic."""
     seconds = (deadline - now).total_seconds()
     hours = int(abs(seconds) // 3600)
-    amount = f"{hours // 24} days" if hours >= 48 else f"{hours} hours"
+    # Days are rounded, so a deadline 2 days and 23 hours away counts as 3 days.
+    amount = f"{round(abs(seconds) / 86_400)} days" if hours >= 48 else f"{hours} hours"
     if hours == 0:
         amount = "less than an hour"
     return f"overdue by {amount}" if seconds < 0 else f"{amount} left"
@@ -304,12 +305,12 @@ def ask_assistant(db: Session, user: User, data: AssistantRequest) -> AssistantO
     )
 
 
-def stream_assistant(db: Session, user: User, data: AssistantRequest) -> Generator[str]:
+def stream_assistant(db: Session, user: User, data: AssistantRequest) -> Generator[str | None]:
     _check_daily_limit(db, user)
     contents, _ = _assistant_context(db, user, data)
     db.commit()
 
-    def pieces() -> Generator[str]:
+    def pieces() -> Generator[str | None]:
         with _logged(user, AIFeature.ASSISTANT):
             yield from gemini.stream_text(prompts.ASSISTANT_STREAM, contents)
 

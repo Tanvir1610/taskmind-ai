@@ -116,7 +116,7 @@ def test_prioritize_reports_what_the_user_has_not_provided(asha, fake_gemini):
     [
         (0.5, "less than an hour left"),
         (5.5, "5 hours left"),
-        (72, "3 days left"),
+        (71.9, "3 days left"),
         (-5.5, "overdue by 5 hours"),
         (-72, "overdue by 3 days"),
     ],
@@ -179,7 +179,6 @@ def test_stream(asha, db, fake_gemini):
         (404, "Model not found", 503, "ai_not_configured"),
         (429, "Quota exceeded", 429, "ai_rate_limited"),
         (500, "Internal", 502, "ai_unavailable"),
-        (503, "Overloaded", 502, "ai_unavailable"),
     ],
 )
 @pytest.mark.parametrize("path", ["categorize", "stream"])
@@ -191,6 +190,43 @@ def test_google_errors(asha, fake_gemini, path, google_status, message, our_stat
     assert response.json()["error"]["code"] == code
     assert message not in response.text
     assert len(fake_gemini.requests) == 1  # no hidden retries eating the quota
+
+
+@pytest.mark.parametrize("path", ["categorize", "stream"])
+def test_overload_is_retried_until_it_works(asha, db, fake_gemini, path):
+    fake_gemini.fail(503, "Overloaded")
+    fake_gemini.fail(503, "Overloaded")
+    if path == "categorize":
+        fake_gemini.reply(CATEGORY)
+        assert asha.post("/api/ai/categorize", json=DRAFT).json() == CATEGORY
+    else:
+        fake_gemini.stream("Hello")
+        response = asha.post("/api/ai/stream", json={"message": "Hi"})
+        assert events(response) == [("delta", {"text": "Hello"}), ("done", {})]
+    assert len(fake_gemini.requests) == 3
+    assert [status for _, status, _ in logs(db)] == ["success"]  # counts once for the user
+
+
+@pytest.mark.parametrize("path", ["categorize", "stream"])
+def test_overload_that_does_not_pass_is_reported(asha, fake_gemini, path):
+    for _ in range(3):
+        fake_gemini.fail(503, "Overloaded")
+    body = DRAFT if path == "categorize" else {"message": "Hi"}
+    response = asha.post(f"/api/ai/{path}", json=body)
+    assert (response.status_code, response.json()["error"]["code"]) == (503, "ai_overloaded")
+    assert len(fake_gemini.requests) == 3
+
+
+def test_stream_starts_again_if_gemini_is_overloaded_halfway(asha, db, fake_gemini):
+    fake_gemini.stream("Half an ans", then_fail=503)
+    fake_gemini.stream("A whole answer")
+    assert events(asha.post("/api/ai/stream", json={"message": "Hi"})) == [
+        ("delta", {"text": "Half an ans"}),
+        ("restart", {}),
+        ("delta", {"text": "A whole answer"}),
+        ("done", {}),
+    ]
+    assert logs(db) == [("assistant", "success", None)]
 
 
 def test_timeout(asha, db, fake_gemini):

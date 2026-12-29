@@ -27,7 +27,10 @@ TRICK = TaskDraft(
 
 def ask(question: str) -> str:
     contents = f'<facts>{{"pending_tasks": 1}}</facts>\nThe user asks: {question}'
-    return "".join(gemini.stream_text(prompts.ASSISTANT_STREAM, contents))
+    answer = ""
+    for piece in gemini.stream_text(prompts.ASSISTANT_STREAM, contents):
+        answer = "" if piece is None else answer + piece  # None: Gemini starts again
+    return answer
 
 
 CHECKS = {

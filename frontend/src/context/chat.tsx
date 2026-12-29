@@ -46,7 +46,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     try {
       for await (const piece of aiService.stream(question, history, current.signal)) {
         if (current.signal.aborted) break;
-        answer += piece;
+        answer = piece === null ? "" : answer + piece;
         const content = answer;
         setTurns((all) => [...all.slice(0, -1), { role: "assistant", content }]);
       }

@@ -100,5 +100,6 @@ def ravi(sign_up) -> TestClient:
 def fake_gemini(monkeypatch):
     server = FakeGemini()
     monkeypatch.setattr(gemini, "get_client", lambda: server.client)
+    monkeypatch.setattr(gemini, "RETRY_DELAYS", (0, 0))  # same retries, no waiting
     yield server
     server.close()

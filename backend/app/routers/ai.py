@@ -54,7 +54,10 @@ def _event(name: str, data: dict) -> str:
 
 @router.post("/stream")
 def stream(data: AssistantRequest, user: CurrentUser, db: DbSession) -> StreamingResponse:
-    """The assistant as Server-Sent Events: "delta" pieces, then "done" or "error"."""
+    """The assistant as Server-Sent Events: "delta" pieces, then "done" or "error".
+
+    "restart" means Gemini broke off and is answering again: discard the pieces so far.
+    """
     pieces = ai_service.stream_assistant(db, user, data)
     # Wait for the first piece here: until something is sent we can still answer with a
     # normal error status. After that, a failure can only be reported inside the stream.
@@ -63,7 +66,10 @@ def stream(data: AssistantRequest, user: CurrentUser, db: DbSession) -> Streamin
     def events() -> Generator[str]:
         try:
             for text in chain([first], pieces):
-                yield _event("delta", {"text": text})
+                if text is None:
+                    yield _event("restart", {})
+                else:
+                    yield _event("delta", {"text": text})
             yield _event("done", {})
         except AppError as exc:
             yield _event("error", {"code": exc.code, "message": exc.message})
