@@ -1,5 +1,5 @@
 # Tests the deployed app from the outside. Start it by hand: Actions > Live check > Run workflow.
-# Uses 5 or 6 Gemini requests. Needs no secrets: it signs up temporary accounts like a visitor.
+# Uses about 6 Gemini requests. Needs no secrets: it signs up temporary accounts like a visitor.
 name: Live check
 
 on:

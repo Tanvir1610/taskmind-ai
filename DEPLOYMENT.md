@@ -80,7 +80,7 @@ history. Create a new key or password and delete the old one.
    python -m scripts.check_live https://YOUR-API.onrender.com https://YOUR-APP.vercel.app
    ```
 
-   It tries every main feature on the live app, including 5 real Gemini requests, then deletes
+   It tries every main feature on the live app, including about 6 real Gemini requests, then deletes
    its temporary accounts. All 17 checks should pass.
 3. Open the Vercel address in a private window and on your phone. Create an account and try
    each screen.

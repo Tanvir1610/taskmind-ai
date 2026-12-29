@@ -3,7 +3,7 @@
 Run from backend/:
     python -m scripts.check_live https://YOUR-API.onrender.com https://YOUR-APP.vercel.app
 
-Creates two temporary accounts and deletes them at the end. Uses 5 or 6 Gemini requests.
+Creates two temporary accounts and deletes them at the end. Uses about 6 Gemini requests.
 """
 
 import argparse
@@ -11,10 +11,15 @@ import re
 import secrets
 import time
 from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
 
 import httpx2
 
 results: list[bool] = []
+
+
+def in_days(days: int) -> str:
+    return (datetime.now(UTC) + timedelta(days=days)).isoformat()
 
 
 def check(name: str, test: Callable[[], object]) -> object:
@@ -97,7 +102,7 @@ def check_features(owner: Account, other: Account) -> str | None:
             "title": "Submit GST return",
             "description": "Collect invoices from Priya, match them with the bank statement, "
             "then file on the portal.",
-            "deadline": "2099-12-31T12:00:00Z",
+            "deadline": in_days(3),
             "importance": 5,
         }
         task = expect(http.post("/tasks", json=body), 201).json()
@@ -138,6 +143,19 @@ def check_ai(owner: Account, task_id: str) -> None:
 
         return run
 
+    def priorities():
+        # The same task with a near and a far deadline. Read both: the far one should not
+        # simply repeat "high" because the importance is 5.
+        ask("prioritize", task)()
+        far = {"title": "Submit GST return", "importance": 5, "deadline": in_days(200)}
+        ask("prioritize", {"draft": far})()
+
+    def assistant():
+        # A second task, so that there is something to choose between.
+        shoes = {"title": "Buy running shoes", "importance": 2, "deadline": in_days(20)}
+        expect(http.post("/tasks", json=shoes), 201)
+        ask("assistant", {"message": "What should I work on today?"})()
+
     def stream():
         arrivals = []
         body = {"message": "Explain in about 100 words what I should work on and why."}
@@ -150,8 +168,8 @@ def check_ai(owner: Account, task_id: str) -> None:
     task = {"task_id": task_id}
     check("AI summary", ask("summarize", task))
     check("AI category", ask("categorize", task))
-    check("AI priority", ask("prioritize", task))
-    check("AI assistant", ask("assistant", {"message": "What should I work on today?"}))
+    check("AI priority", priorities)
+    check("AI assistant", assistant)
     check("AI streaming", stream)
 
 

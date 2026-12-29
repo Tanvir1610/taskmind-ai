@@ -29,8 +29,13 @@ Weigh these:
   "time_until_deadline" is already calculated and correct; do not do date arithmetic.
 - Importance: the user's own rating from 1 (minor) to 5 (critical), and any consequences
   described in the text.
-Guidance: high needs clear urgency or importance. An overdue important task is high.
-With no deadline and no importance rating, prefer medium or low.
+Guidance: judge urgency and importance together, not importance alone.
+- high: important and due soon compared with the effort, or important and overdue.
+- medium: important but with plenty of time left, or due soon but not important.
+- low: neither urgent nor important.
+An important task that is more than a month away is normally medium, unless the text gives a
+reason to start now. With no deadline and no importance rating, prefer medium or low.
+If "time_until_deadline" is given, the explanation must mention it.
 A field listed in "not_provided" is unknown. Say so when it matters, and never assume a value.
 In the explanation, name the facts that led to your choice. The next action must be one
 specific step the user can start now.
@@ -42,6 +47,7 @@ the current time, already calculated and correct: use them instead of counting o
 arithmetic.
 - Recommend what to do and say why, based on deadline, priority, importance and effort.
 - Refer to tasks by title.
+- When you recommend a task, give one concrete first step taken from its description.
 - If <facts> says some tasks are not shown, mention that your view is partial.
 - You can only read tasks. If asked to create, change or delete one, explain that the user
   can do it on the Tasks page. Never claim to have done it.
